@@ -7,6 +7,7 @@ import {
   midiToPitchClass,
   normalizePitchClass,
   noteName,
+  randomRoot,
   SCALE_DEFINITIONS,
   scaleDegreeLabel,
   scaleQuality,
@@ -197,5 +198,43 @@ describe('cycling scales', () => {
 
   it('rejects an unknown scale', () => {
     expect(() => cycleScale('unknown' as ScaleId, 1)).toThrow('Unknown scale');
+  });
+});
+
+describe('random root', () => {
+  it('can pick each of the other eleven roots', () => {
+    // The middle of each equal slice of [0, 1) picks one root.
+    const picks = Array.from({ length: 11 }, (_, index) =>
+      randomRoot(9, () => (index + 0.5) / 11),
+    );
+    expect(picks.map(noteName)).toEqual([
+      'A#',
+      'B',
+      'C',
+      'C#',
+      'D',
+      'D#',
+      'E',
+      'F',
+      'F#',
+      'G',
+      'G#',
+    ]);
+  });
+
+  it('wraps around the octave and never repeats the current root', () => {
+    expect(randomRoot(11, () => 0)).toBe(0);
+    expect(randomRoot(0, () => 0.9999)).toBe(11);
+    for (let draw = 0; draw < 20; draw += 1) {
+      expect(randomRoot(4)).not.toBe(4);
+    }
+  });
+
+  it.each([1, -0.1, Number.NaN])('rejects the random value %s', (value) => {
+    expect(() => randomRoot(0, () => value)).toThrow(RangeError);
+  });
+
+  it('rejects an invalid root', () => {
+    expect(() => randomRoot(12 as PitchClass, () => 0)).toThrow(RangeError);
   });
 });

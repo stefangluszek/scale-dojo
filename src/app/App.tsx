@@ -3,6 +3,7 @@ import { scalePlaybackNotes } from '../domain/music/playback';
 import {
   cycleScale,
   normalizePitchClass,
+  randomRoot,
   scaleQuality,
   type PitchClass,
   type ScaleId,
@@ -30,6 +31,8 @@ import { useKeyboardShortcuts } from './useKeyboardShortcuts';
 
 /** Key that toggles between zen mode and the full page. */
 const VIEW_TOGGLE_KEY = '?';
+/** Key that picks a random root for the scale; Shift or Caps Lock work too. */
+const RANDOM_ROOT_KEY = 'r';
 
 export function App() {
   const preferences = useStoredState(
@@ -84,6 +87,7 @@ export function App() {
     playback.stop();
     setScaleId(value);
   };
+  const pickRandomRoot = () => changeRoot(randomRoot(root));
   const changeTempo = (value: number) => {
     if (value === tempo) return;
     playback.stop();
@@ -92,6 +96,8 @@ export function App() {
 
   useKeyboardShortcuts({
     [VIEW_TOGGLE_KEY]: toggleView,
+    [RANDOM_ROOT_KEY]: pickRandomRoot,
+    [RANDOM_ROOT_KEY.toUpperCase()]: pickRandomRoot,
     // 1 plays the root, 2 the next scale note, and so on; the last number
     // plays the root an octave up.
     ...Object.fromEntries(
@@ -189,8 +195,10 @@ export function App() {
               playbackNotes={notes}
               activeNote={playback.activeNote}
               heardNote={heardNote}
+              randomRootKey={RANDOM_ROOT_KEY.toUpperCase()}
               onRootChange={changeRoot}
               onScaleChange={changeScale}
+              onRandomRoot={pickRandomRoot}
               onPlayNote={playNote}
             />
             {!zen && (

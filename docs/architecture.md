@@ -28,7 +28,7 @@ Domain code takes plain data and has no React or browser dependencies. Features 
 
 ## Notes and display
 
-Scale membership uses pitch classes (twelve semitones, independent of octave). Fret positions, playback, and tuning use absolute MIDI pitches. Scales store semitone intervals and major/minor quality; degree labels are relative to the major scale. Display labels currently use sharps.
+Scale membership uses pitch classes (twelve semitones, independent of octave). Fret positions, playback, and tuning use absolute MIDI pitches. Scales store semitone intervals and major/minor quality; degree labels are relative to the major scale. Display labels currently use sharps. The shuffle button picks a random root uniformly from the other eleven, keeping the scale.
 
 Standard bass tuning is E1–A1–D2–G2, MIDI `[28, 33, 38, 43]`, ordered low to high. Each fret adds one semitone. The UI shows the highest string first. Multiple positions can produce the same pitch, so microphone feedback marks every match. The circle uses pitch classes; the fretboard uses exact pitches. Solid rings mark playback, dashed rings mark heard notes.
 

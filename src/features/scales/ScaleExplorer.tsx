@@ -17,8 +17,11 @@ interface ScaleExplorerProps {
   playbackNotes: readonly number[];
   activeNote: number | null;
   heardNote: number | null;
+  /** Keyboard shortcut for a random root, shown in hints. */
+  randomRootKey: string;
   onRootChange: (root: PitchClass) => void;
   onScaleChange: (scaleId: ScaleId) => void;
+  onRandomRoot: () => void;
   onPlayNote: (note: number) => void;
 }
 
@@ -29,8 +32,10 @@ export function ScaleExplorer({
   playbackNotes,
   activeNote,
   heardNote,
+  randomRootKey,
   onRootChange,
   onScaleChange,
+  onRandomRoot,
   onPlayNote,
 }: ScaleExplorerProps) {
   const intervals: readonly number[] = getScaleDefinition(scaleId).intervals;
@@ -92,9 +97,11 @@ export function ScaleExplorer({
           lowRoot={playbackNotes[0]!}
           activeNote={activeNote}
           heardNote={heardNote}
+          randomRootKey={randomRootKey}
           onPlayNote={onPlayNote}
           onRootChange={onRootChange}
           onScaleChange={onScaleChange}
+          onRandomRoot={onRandomRoot}
         />
         {!minimal && (
           <div className="scale-guide">
@@ -162,7 +169,8 @@ export function ScaleExplorer({
               Start on the root. Play slowly, listen closely, and return home.
             </p>
             <p className="shortcut-hint">
-              Tap the center of the circle to change the scale. Press{' '}
+              Tap the center of the circle to change the scale, or its shuffle
+              button (<kbd>{randomRootKey}</kbd>) for a random root. Press{' '}
               <kbd>1</kbd>–<kbd>{playbackNotes.length}</kbd> to play its notes
               in order, ending on the root an octave up, and <kbd>?</kbd> for
               zen mode. In zen mode, <kbd>Space</kbd> plays or stops the scale,{' '}

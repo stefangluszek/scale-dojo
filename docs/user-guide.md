@@ -6,6 +6,8 @@
 
 The first visit opens in zen mode with C major pentatonic at 90 BPM. Tap the scale name in the circle to choose a root or scale; changes apply immediately. Close the picker with **Done**, Escape, or a tap outside. Press **?** or the header button to switch between zen mode and the full controls.
 
+To practice the same scale in another key, tap the shuffle button under the scale name, or press **R** in either view. It keeps the scale and picks a new random root, never the current one, and stops any playback.
+
 - The circle shows twelve semitones clockwise, with the root at the top. Lines join the scale notes; labels show degrees and the frets between notes.
 - The fretboard runs from open strings through fret 12, with G2 at the top and E1 at the bottom. Scroll it sideways on small screens.
 - Roots have an **R** and a square marker; other scale notes have a dot. Note names currently use sharps for accidentals.

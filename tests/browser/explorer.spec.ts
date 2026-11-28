@@ -185,6 +185,41 @@ test('zen circle center changes the scale and number keys play its notes', async
   expect(await page.evaluate(() => window.audioProbe.notes.length)).toBe(2);
 });
 
+test('the shuffle button and R pick a new root for the same scale', async ({
+  page,
+}, testInfo) => {
+  await page.goto('./');
+  const toggle = page.locator('.circle-picker-toggle');
+  const current = async () => (await toggle.textContent())!.trim();
+  const shuffle = page.getByRole('button', { name: 'Random root' });
+
+  await toggle.click();
+  // The picker covers the shuffle button, so Tab skips it into the picker.
+  await expect(shuffle).toBeHidden();
+  await page.keyboard.press('Shift+Tab');
+  await expect(toggle).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(
+    page.getByRole('radio', { name: 'C', exact: true }),
+  ).toBeFocused();
+  await page.getByRole('radio', { name: 'Minor pentatonic' }).check();
+  await page.keyboard.press('Escape');
+  await expect(shuffle).toBeVisible();
+
+  for (let pick = 0; pick < 6; pick += 1) {
+    const before = await current();
+    if (pick % 2) await page.keyboard.press('r');
+    else await shuffle.click();
+    await expect.poll(current).not.toBe(before);
+    expect(await current()).toMatch(/^[A-G]#? minor pentatonic$/);
+  }
+  await page.screenshot({ path: testInfo.outputPath('random-root.png') });
+
+  const shuffled = await current();
+  await page.reload();
+  await expect.poll(current).toBe(shuffled);
+});
+
 test('zen arrow keys step the root and scale, but not on the fretboard or full page', async ({
   page,
 }, testInfo) => {
@@ -250,6 +285,9 @@ test('zen Space plays the scale at the saved tempo and stops it, even on a focus
   await third.click();
   await expect(third).toBeFocused();
   await expect.poll(async () => (await notes()).length).toBe(1);
+  // The note lights up 20 ms after it is scheduled. Wait for it to light up
+  // and finish, or Space would stop it instead of playing the scale.
+  await expect(third).toHaveClass(/circle-playing/);
   await expect(third).not.toHaveClass(/circle-playing/);
 
   // Hold Space long enough to repeat, then release it.

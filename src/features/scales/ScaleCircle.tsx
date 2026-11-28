@@ -9,6 +9,7 @@ import {
   type PitchClass,
   type ScaleId,
 } from '../../domain/music/scales';
+import { ShuffleIcon } from './ShuffleIcon';
 import { ScalePicker } from './ScalePicker';
 
 /** Twelve evenly spaced semitones, clockwise from 12 o'clock. */
@@ -42,15 +43,17 @@ interface ScaleCircleProps {
   activeNote: number | null;
   /** Pitch the microphone hears, lit in any octave. */
   heardNote: number | null;
+  randomRootKey: string;
   onPlayNote: (midiNote: number) => void;
   onRootChange: (root: PitchClass) => void;
   onScaleChange: (scaleId: ScaleId) => void;
+  onRandomRoot: () => void;
 }
 
 /**
  * A chromatic circle with the root at the top. Scale notes form a polygon
  * whose shape is the same for every root of a given scale. Its center opens a
- * picker for the root and scale.
+ * picker for the root and scale, and shuffles the root.
  */
 export function ScaleCircle({
   root,
@@ -58,9 +61,11 @@ export function ScaleCircle({
   lowRoot,
   activeNote,
   heardNote,
+  randomRootKey,
   onPlayNote,
   onRootChange,
   onScaleChange,
+  onRandomRoot,
 }: ScaleCircleProps) {
   const [picking, setPicking] = useState(false);
   const pickerToggle = useRef<HTMLButtonElement>(null);
@@ -101,33 +106,46 @@ export function ScaleCircle({
         <polygon className="circle-polygon" points={points} />
       </svg>
 
-      <div className="circle-center" aria-live="polite" aria-atomic="true">
-        <h3>
-          <button
-            ref={pickerToggle}
-            type="button"
-            className="circle-picker-toggle"
-            title="Change root and scale"
-            aria-haspopup="dialog"
-            aria-expanded={picking}
-            aria-controls="scale-picker"
-            onClick={() => setPicking((open) => !open)}
-          >
-            <span className="circle-root-name">{noteName(root)}</span>{' '}
-            <span className="circle-scale-name">
-              {scale.name.toLowerCase()}
-              <svg
-                className="picker-chevron"
-                viewBox="0 0 10 6"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <path d="M1 1l4 4 4-4" />
-              </svg>
-            </span>
-          </button>
-        </h3>
-        <p>{intervals.length} notes</p>
+      <div className="circle-center">
+        <div aria-live="polite" aria-atomic="true">
+          <h3>
+            <button
+              ref={pickerToggle}
+              type="button"
+              className="circle-picker-toggle"
+              title="Change root and scale"
+              aria-haspopup="dialog"
+              aria-expanded={picking}
+              aria-controls="scale-picker"
+              onClick={() => setPicking((open) => !open)}
+            >
+              <span className="circle-root-name">{noteName(root)}</span>{' '}
+              <span className="circle-scale-name">
+                {scale.name.toLowerCase()}
+                <svg
+                  className="picker-chevron"
+                  viewBox="0 0 10 6"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="M1 1l4 4 4-4" />
+                </svg>
+              </span>
+            </button>
+          </h3>
+          <p>{intervals.length} notes</p>
+        </div>
+        {/* Hidden while picking, so Tab moves from the name into the picker. */}
+        <button
+          type="button"
+          className="random-root"
+          aria-label="Random root"
+          aria-keyshortcuts={randomRootKey}
+          title={`Random root (${randomRootKey})`}
+          onClick={onRandomRoot}
+        >
+          <ShuffleIcon />
+        </button>
       </div>
 
       {picking && (
