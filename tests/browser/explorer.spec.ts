@@ -13,6 +13,7 @@ declare global {
       analysers: AnalyserNode[];
       microphoneRequests: number;
     };
+    keydownListeners: number;
   }
 }
 
@@ -69,8 +70,26 @@ test.beforeEach(async ({ page }) => {
       probe.microphoneRequests += 1;
       throw new Error('These tests must not request the microphone');
     };
+    // Counted for waitForShortcuts.
+    window.keydownListeners = 0;
+    const addListener = document.addEventListener.bind(document);
+    document.addEventListener = (...args: Parameters<typeof addListener>) => {
+      if (args[0] === 'keydown') window.keydownListeners += 1;
+      addListener(...args);
+    };
   });
 });
+
+/**
+ * Keyboard shortcuts start listening in an effect after the first render,
+ * which can come after the load event that `page.goto` waits for. Keys
+ * pressed before then are lost.
+ */
+async function waitForShortcuts(page: Page) {
+  await expect
+    .poll(() => page.evaluate(() => window.keydownListeners))
+    .toBeGreaterThan(0);
+}
 
 /** The playback panel's status; the listening panel has its own. */
 function playbackStatus(page: Page) {
@@ -224,6 +243,7 @@ test('zen arrow keys step the root and scale, but not on the fretboard or full p
   page,
 }, testInfo) => {
   await page.goto('./');
+  await waitForShortcuts(page);
   const heading = (name: string) =>
     expect(page.getByRole('heading', { name })).toBeVisible();
   await page.keyboard.press('ArrowUp');
