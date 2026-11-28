@@ -185,6 +185,54 @@ test('zen circle center changes the scale and number keys play its notes', async
   expect(await page.evaluate(() => window.audioProbe.notes.length)).toBe(2);
 });
 
+test('Random picks a new scale from the circle, the picker and R, within the chosen group', async ({
+  page,
+}, testInfo) => {
+  await page.goto('./');
+  const toggle = page.locator('.circle-picker-toggle');
+  const current = async () => (await toggle.textContent())!.trim();
+  const centerRandom = page.locator('.circle-random');
+  await expect(centerRandom).toHaveAccessibleName('Random scale');
+  await centerRandom.click();
+  expect(await current()).not.toBe('C major pentatonic');
+
+  await toggle.click();
+  const picker = page.getByRole('dialog', { name: 'Choose a scale' });
+  await expect(picker).toBeInViewport({ ratio: 1 });
+  // The picker covers the center button, so Tab skips it into the picker.
+  await expect(centerRandom).toBeHidden();
+  await page.keyboard.press('Shift+Tab');
+  await expect(toggle).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(picker).toBeVisible();
+  await expect(
+    picker.getByRole('radio', { checked: true }).first(),
+  ).toBeFocused();
+
+  await picker.getByRole('radio', { name: 'Pentatonic', exact: true }).check();
+  const pickerRandom = picker.getByRole('button', {
+    name: 'Random pentatonic scale',
+  });
+  for (let pick = 0; pick < 5; pick += 1) {
+    const before = await current();
+    await pickerRandom.click();
+    await expect.poll(current).not.toBe(before);
+    expect(await current()).toMatch(/ (major|minor) pentatonic$/);
+  }
+  await page.screenshot({ path: testInfo.outputPath('random-picker.png') });
+  await page.keyboard.press('Escape');
+  await expect(picker).toHaveCount(0);
+  await expect(centerRandom).toBeVisible();
+
+  const before = await current();
+  await page.keyboard.press('r');
+  await expect.poll(current).not.toBe(before);
+  expect(await current()).toMatch(/ pentatonic$/);
+
+  await page.reload();
+  await expect(centerRandom).toHaveAccessibleName('Random pentatonic scale');
+});
+
 test('zen arrow keys step the root and scale, but not on the fretboard or full page', async ({
   page,
 }, testInfo) => {
@@ -250,6 +298,9 @@ test('zen Space plays the scale at the saved tempo and stops it, even on a focus
   await third.click();
   await expect(third).toBeFocused();
   await expect.poll(async () => (await notes()).length).toBe(1);
+  // The note lights up 20 ms after it is scheduled. Wait for it to light up
+  // and finish, or Space would stop it instead of playing the scale.
+  await expect(third).toHaveClass(/circle-playing/);
   await expect(third).not.toHaveClass(/circle-playing/);
 
   // Hold Space long enough to repeat, then release it.

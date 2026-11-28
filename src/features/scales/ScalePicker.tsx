@@ -1,33 +1,48 @@
 import { useEffect, useEffectEvent, useRef, type RefObject } from 'react';
 import {
+  randomScaleLabel,
+  SCALE_POOLS,
+  type ScalePoolId,
+} from '../../domain/music/random';
+import {
   NOTE_NAMES,
   SCALE_DEFINITIONS,
   type PitchClass,
   type ScaleId,
 } from '../../domain/music/scales';
+import { ShuffleIcon } from './ShuffleIcon';
 
 interface ScalePickerProps {
   id: string;
   root: PitchClass;
   scaleId: ScaleId;
+  randomFrom: ScalePoolId;
+  randomScaleKey: string;
   /** The button that opened the picker; focus returns to it on close. */
   opener: RefObject<HTMLButtonElement | null>;
   onRootChange: (root: PitchClass) => void;
   onScaleChange: (scaleId: ScaleId) => void;
+  onRandomFromChange: (poolId: ScalePoolId) => void;
+  onRandomScale: () => void;
   onClose: () => void;
 }
 
 /**
- * A small non-modal dialog for choosing the root and scale. Choices apply
- * immediately. Escape, Done, clicking outside or tabbing away closes it.
+ * A small non-modal dialog for choosing the root and scale, or a random pair
+ * from a chosen group of scales. Choices apply immediately. Escape, Done,
+ * clicking outside or tabbing away closes it.
  */
 export function ScalePicker({
   id,
   root,
   scaleId,
+  randomFrom,
+  randomScaleKey,
   opener,
   onRootChange,
   onScaleChange,
+  onRandomFromChange,
+  onRandomScale,
   onClose,
 }: ScalePickerProps) {
   const panel = useRef<HTMLDivElement>(null);
@@ -102,9 +117,37 @@ export function ScalePicker({
           ))}
         </div>
       </fieldset>
-      <button type="button" className="picker-done" onClick={closeToOpener}>
-        Done
-      </button>
+      <fieldset>
+        <legend>Random from</legend>
+        <div className="picker-options picker-pools">
+          {SCALE_POOLS.map((pool) => (
+            <label key={pool.id}>
+              <input
+                type="radio"
+                name="picker-random-from"
+                checked={pool.id === randomFrom}
+                onChange={() => onRandomFromChange(pool.id)}
+              />
+              <span>{pool.name}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <div className="picker-actions">
+        <button
+          type="button"
+          className="random-scale"
+          aria-label={randomScaleLabel(randomFrom)}
+          aria-keyshortcuts={randomScaleKey}
+          title={`${randomScaleLabel(randomFrom)} (${randomScaleKey})`}
+          onClick={onRandomScale}
+        >
+          <ShuffleIcon />
+        </button>
+        <button type="button" className="picker-done" onClick={closeToOpener}>
+          Done
+        </button>
+      </div>
     </div>
   );
 }

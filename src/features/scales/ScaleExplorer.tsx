@@ -1,3 +1,4 @@
+import type { ScalePoolId } from '../../domain/music/random';
 import {
   getScaleDefinition,
   getScaleSteps,
@@ -17,8 +18,13 @@ interface ScaleExplorerProps {
   playbackNotes: readonly number[];
   activeNote: number | null;
   heardNote: number | null;
+  randomFrom: ScalePoolId;
+  /** Keyboard shortcut for a random scale, shown in hints. */
+  randomScaleKey: string;
   onRootChange: (root: PitchClass) => void;
   onScaleChange: (scaleId: ScaleId) => void;
+  onRandomFromChange: (poolId: ScalePoolId) => void;
+  onRandomScale: () => void;
   onPlayNote: (note: number) => void;
 }
 
@@ -29,8 +35,12 @@ export function ScaleExplorer({
   playbackNotes,
   activeNote,
   heardNote,
+  randomFrom,
+  randomScaleKey,
   onRootChange,
   onScaleChange,
+  onRandomFromChange,
+  onRandomScale,
   onPlayNote,
 }: ScaleExplorerProps) {
   const intervals: readonly number[] = getScaleDefinition(scaleId).intervals;
@@ -92,9 +102,13 @@ export function ScaleExplorer({
           lowRoot={playbackNotes[0]!}
           activeNote={activeNote}
           heardNote={heardNote}
+          randomFrom={randomFrom}
+          randomScaleKey={randomScaleKey}
           onPlayNote={onPlayNote}
           onRootChange={onRootChange}
           onScaleChange={onScaleChange}
+          onRandomFromChange={onRandomFromChange}
+          onRandomScale={onRandomScale}
         />
         {!minimal && (
           <div className="scale-guide">
@@ -162,7 +176,9 @@ export function ScaleExplorer({
               Start on the root. Play slowly, listen closely, and return home.
             </p>
             <p className="shortcut-hint">
-              Tap the center of the circle to change the scale. Press{' '}
+              Tap the center of the circle to change the scale, or its shuffle
+              button (<kbd>{randomScaleKey}</kbd>) for a random one; the picker
+              can limit it to pentatonic or seven-note scales. Press{' '}
               <kbd>1</kbd>–<kbd>{playbackNotes.length}</kbd> to play its notes
               in order, ending on the root an octave up, and <kbd>?</kbd> for
               zen mode. In zen mode, <kbd>Space</kbd> plays or stops the scale,{' '}

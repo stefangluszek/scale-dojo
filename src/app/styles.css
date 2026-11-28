@@ -312,6 +312,38 @@ select {
 .scale-circle[data-picking] .circle-note button {
   pointer-events: none;
 }
+/* The picker covers the center and has its own Random button. */
+.scale-circle[data-picking] .circle-random {
+  visibility: hidden;
+}
+/* Shuffle picks a root and scale from the group chosen in the picker. */
+.random-scale {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid #cbd2be;
+  border-radius: 50%;
+  background: rgb(255 254 249 / 72%);
+  color: #203d32;
+}
+.random-scale:hover {
+  border-color: var(--scale-edge);
+  background: #fffef9;
+}
+.circle-random {
+  margin-top: 12px;
+}
+.shuffle-icon {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .scale-picker {
   position: absolute;
   left: 50%;
@@ -319,7 +351,7 @@ select {
   z-index: 2;
   display: grid;
   gap: 14px;
-  width: min(300px, 100%);
+  width: min(320px, 100%);
   padding: 18px;
   border: 1px solid #dfe3d6;
   border-radius: 18px;
@@ -351,6 +383,18 @@ select {
 }
 .picker-scales {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.picker-pools {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.picker-pools span {
+  white-space: nowrap;
+}
+.picker-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
 }
 .scale-picker label {
   display: block;
@@ -393,7 +437,6 @@ select {
   outline-offset: 2px;
 }
 .picker-done {
-  justify-self: end;
   min-height: 36px;
   padding: 0 16px;
   border: 1px solid #cbd2be;
@@ -1368,6 +1411,15 @@ button:disabled {
   }
   .circle-center h3 {
     font-size: 12px;
+  }
+  .circle-random {
+    width: 32px;
+    height: 32px;
+    margin-top: 8px;
+  }
+  .circle-random .shuffle-icon {
+    width: 18px;
+    height: 18px;
   }
   .scale-formula > div {
     grid-template-columns: minmax(0, 1fr);
