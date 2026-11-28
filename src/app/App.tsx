@@ -1,14 +1,9 @@
 import { positionsOfNote, STANDARD_BASS } from '../domain/instruments/fretted';
 import { scalePlaybackNotes } from '../domain/music/playback';
 import {
-  DEFAULT_SCALE_POOL,
-  randomScale,
-  type ScaleChoice,
-  type ScalePoolId,
-} from '../domain/music/random';
-import {
   cycleScale,
   normalizePitchClass,
+  randomRoot,
   scaleQuality,
   type PitchClass,
   type ScaleId,
@@ -36,8 +31,8 @@ import { useKeyboardShortcuts } from './useKeyboardShortcuts';
 
 /** Key that toggles between zen mode and the full page. */
 const VIEW_TOGGLE_KEY = '?';
-/** Key that picks a random root and scale; Shift or Caps Lock work too. */
-const RANDOM_SCALE_KEY = 'r';
+/** Key that picks a random root for the scale; Shift or Caps Lock work too. */
+const RANDOM_ROOT_KEY = 'r';
 
 export function App() {
   const preferences = useStoredState(
@@ -50,7 +45,6 @@ export function App() {
     scaleId,
     tempo,
     volume = DEFAULT_VOLUME,
-    randomFrom = DEFAULT_SCALE_POOL,
     view,
   } = preferences.value;
   const setRoot = (root: PitchClass) =>
@@ -63,10 +57,6 @@ export function App() {
     preferences.update((settings) => ({ ...settings, volume }));
   const setView = (view: Settings['view']) =>
     preferences.update((settings) => ({ ...settings, view }));
-  const setRandomFrom = (randomFrom: ScalePoolId) =>
-    preferences.update((settings) => ({ ...settings, randomFrom }));
-  const setChoice = (choice: ScaleChoice) =>
-    preferences.update((settings) => ({ ...settings, ...choice }));
   const playback = useNotePlayback(volume);
   const sessions = usePracticeSessions();
   // Every listening run is a session, frozen to the scale chosen when the
@@ -97,10 +87,7 @@ export function App() {
     playback.stop();
     setScaleId(value);
   };
-  const pickRandomScale = () => {
-    playback.stop();
-    setChoice(randomScale(randomFrom, { root, scaleId }));
-  };
+  const pickRandomRoot = () => changeRoot(randomRoot(root));
   const changeTempo = (value: number) => {
     if (value === tempo) return;
     playback.stop();
@@ -109,8 +96,8 @@ export function App() {
 
   useKeyboardShortcuts({
     [VIEW_TOGGLE_KEY]: toggleView,
-    [RANDOM_SCALE_KEY]: pickRandomScale,
-    [RANDOM_SCALE_KEY.toUpperCase()]: pickRandomScale,
+    [RANDOM_ROOT_KEY]: pickRandomRoot,
+    [RANDOM_ROOT_KEY.toUpperCase()]: pickRandomRoot,
     // 1 plays the root, 2 the next scale note, and so on; the last number
     // plays the root an octave up.
     ...Object.fromEntries(
@@ -208,12 +195,10 @@ export function App() {
               playbackNotes={notes}
               activeNote={playback.activeNote}
               heardNote={heardNote}
-              randomFrom={randomFrom}
-              randomScaleKey={RANDOM_SCALE_KEY.toUpperCase()}
+              randomRootKey={RANDOM_ROOT_KEY.toUpperCase()}
               onRootChange={changeRoot}
               onScaleChange={changeScale}
-              onRandomFromChange={setRandomFrom}
-              onRandomScale={pickRandomScale}
+              onRandomRoot={pickRandomRoot}
               onPlayNote={playNote}
             />
             {!zen && (

@@ -185,52 +185,39 @@ test('zen circle center changes the scale and number keys play its notes', async
   expect(await page.evaluate(() => window.audioProbe.notes.length)).toBe(2);
 });
 
-test('Random picks a new scale from the circle, the picker and R, within the chosen group', async ({
+test('the shuffle button and R pick a new root for the same scale', async ({
   page,
 }, testInfo) => {
   await page.goto('./');
   const toggle = page.locator('.circle-picker-toggle');
   const current = async () => (await toggle.textContent())!.trim();
-  const centerRandom = page.locator('.circle-random');
-  await expect(centerRandom).toHaveAccessibleName('Random scale');
-  await centerRandom.click();
-  expect(await current()).not.toBe('C major pentatonic');
+  const shuffle = page.getByRole('button', { name: 'Random root' });
 
   await toggle.click();
-  const picker = page.getByRole('dialog', { name: 'Choose a scale' });
-  await expect(picker).toBeInViewport({ ratio: 1 });
-  // The picker covers the center button, so Tab skips it into the picker.
-  await expect(centerRandom).toBeHidden();
+  // The picker covers the shuffle button, so Tab skips it into the picker.
+  await expect(shuffle).toBeHidden();
   await page.keyboard.press('Shift+Tab');
   await expect(toggle).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(picker).toBeVisible();
   await expect(
-    picker.getByRole('radio', { checked: true }).first(),
+    page.getByRole('radio', { name: 'C', exact: true }),
   ).toBeFocused();
-
-  await picker.getByRole('radio', { name: 'Pentatonic', exact: true }).check();
-  const pickerRandom = picker.getByRole('button', {
-    name: 'Random pentatonic scale',
-  });
-  for (let pick = 0; pick < 5; pick += 1) {
-    const before = await current();
-    await pickerRandom.click();
-    await expect.poll(current).not.toBe(before);
-    expect(await current()).toMatch(/ (major|minor) pentatonic$/);
-  }
-  await page.screenshot({ path: testInfo.outputPath('random-picker.png') });
+  await page.getByRole('radio', { name: 'Minor pentatonic' }).check();
   await page.keyboard.press('Escape');
-  await expect(picker).toHaveCount(0);
-  await expect(centerRandom).toBeVisible();
+  await expect(shuffle).toBeVisible();
 
-  const before = await current();
-  await page.keyboard.press('r');
-  await expect.poll(current).not.toBe(before);
-  expect(await current()).toMatch(/ pentatonic$/);
+  for (let pick = 0; pick < 6; pick += 1) {
+    const before = await current();
+    if (pick % 2) await page.keyboard.press('r');
+    else await shuffle.click();
+    await expect.poll(current).not.toBe(before);
+    expect(await current()).toMatch(/^[A-G]#? minor pentatonic$/);
+  }
+  await page.screenshot({ path: testInfo.outputPath('random-root.png') });
 
+  const shuffled = await current();
   await page.reload();
-  await expect(centerRandom).toHaveAccessibleName('Random pentatonic scale');
+  await expect.poll(current).toBe(shuffled);
 });
 
 test('zen arrow keys step the root and scale, but not on the fretboard or full page', async ({

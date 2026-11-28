@@ -1,4 +1,3 @@
-import type { ScalePoolId } from '../../domain/music/random';
 import {
   getScaleDefinition,
   getScaleSteps,
@@ -18,13 +17,11 @@ interface ScaleExplorerProps {
   playbackNotes: readonly number[];
   activeNote: number | null;
   heardNote: number | null;
-  randomFrom: ScalePoolId;
-  /** Keyboard shortcut for a random scale, shown in hints. */
-  randomScaleKey: string;
+  /** Keyboard shortcut for a random root, shown in hints. */
+  randomRootKey: string;
   onRootChange: (root: PitchClass) => void;
   onScaleChange: (scaleId: ScaleId) => void;
-  onRandomFromChange: (poolId: ScalePoolId) => void;
-  onRandomScale: () => void;
+  onRandomRoot: () => void;
   onPlayNote: (note: number) => void;
 }
 
@@ -35,12 +32,10 @@ export function ScaleExplorer({
   playbackNotes,
   activeNote,
   heardNote,
-  randomFrom,
-  randomScaleKey,
+  randomRootKey,
   onRootChange,
   onScaleChange,
-  onRandomFromChange,
-  onRandomScale,
+  onRandomRoot,
   onPlayNote,
 }: ScaleExplorerProps) {
   const intervals: readonly number[] = getScaleDefinition(scaleId).intervals;
@@ -102,13 +97,11 @@ export function ScaleExplorer({
           lowRoot={playbackNotes[0]!}
           activeNote={activeNote}
           heardNote={heardNote}
-          randomFrom={randomFrom}
-          randomScaleKey={randomScaleKey}
+          randomRootKey={randomRootKey}
           onPlayNote={onPlayNote}
           onRootChange={onRootChange}
           onScaleChange={onScaleChange}
-          onRandomFromChange={onRandomFromChange}
-          onRandomScale={onRandomScale}
+          onRandomRoot={onRandomRoot}
         />
         {!minimal && (
           <div className="scale-guide">
@@ -177,8 +170,7 @@ export function ScaleExplorer({
             </p>
             <p className="shortcut-hint">
               Tap the center of the circle to change the scale, or its shuffle
-              button (<kbd>{randomScaleKey}</kbd>) for a random one; the picker
-              can limit it to pentatonic or seven-note scales. Press{' '}
+              button (<kbd>{randomRootKey}</kbd>) for a random root. Press{' '}
               <kbd>1</kbd>–<kbd>{playbackNotes.length}</kbd> to play its notes
               in order, ending on the root an octave up, and <kbd>?</kbd> for
               zen mode. In zen mode, <kbd>Space</kbd> plays or stops the scale,{' '}

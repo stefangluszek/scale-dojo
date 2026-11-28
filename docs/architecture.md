@@ -8,7 +8,7 @@ Scale Dojo is a static React/TypeScript app built with Vite and plain CSS. Web A
 src/
   app/                  Screen composition, shared state, styles, shortcuts
   domain/
-    music/              Notes, scales, membership, playback, random picks
+    music/              Notes, scales, membership, playback sequences
     instruments/        Tuning and fret-position mapping
     pitch/              Pitch detection, stabilization, tuning
     practice/           Session events, frozen context, summaries
@@ -28,7 +28,7 @@ Domain code takes plain data and has no React or browser dependencies. Features 
 
 ## Notes and display
 
-Scale membership uses pitch classes (twelve semitones, independent of octave). Fret positions, playback, and tuning use absolute MIDI pitches. Scales store semitone intervals and major/minor quality; degree labels are relative to the major scale. Display labels currently use sharps. Random picks (`domain/music/random.ts`) choose uniformly among every root of every scale in a group (any, or by note count: pentatonic, seven-note), excluding the current pair, with an injectable random source for tests.
+Scale membership uses pitch classes (twelve semitones, independent of octave). Fret positions, playback, and tuning use absolute MIDI pitches. Scales store semitone intervals and major/minor quality; degree labels are relative to the major scale. Display labels currently use sharps. The shuffle button picks a random root uniformly from the other eleven, keeping the scale.
 
 Standard bass tuning is E1–A1–D2–G2, MIDI `[28, 33, 38, 43]`, ordered low to high. Each fret adds one semitone. The UI shows the highest string first. Multiple positions can produce the same pitch, so microphone feedback marks every match. The circle uses pitch classes; the fretboard uses exact pitches. Solid rings mark playback, dashed rings mark heard notes.
 
@@ -60,7 +60,7 @@ Stop, device loss, page hiding, and unmount end listening. Live membership follo
 
 ## State and persistence
 
-`useStoredState` validates version-1 envelopes for `scale-dojo.settings` and `scale-dojo.sessions`. Settings save root, scale, random group, tempo, volume, and view immediately; settings saved before volume or the random group existed load with their defaults. Unreadable data is not overwritten on mount; failed saves preserve in-memory state and offer retry. Clearing a session leaves preferences intact.
+`useStoredState` validates version-1 envelopes for `scale-dojo.settings` and `scale-dojo.sessions`. Settings save root, scale, tempo, volume, and view immediately; settings saved before volume existed load with the default volume. Unreadable data is not overwritten on mount; failed saves preserve in-memory state and offer retry. Clearing a session leaves preferences intact.
 
 `SessionCapture` groups stabilized readings into timed notes. Cents changes keep the same event; a different pitch, silence, or unclear sound ends it. Event timing uses a monotonic clock, while a wall-clock timestamp labels history. Root, scale, and instrument/tuning are copied when the microphone becomes ready and remain fixed for that session.
 

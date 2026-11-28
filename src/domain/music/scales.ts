@@ -125,6 +125,24 @@ export function cycleScale(scaleId: ScaleId, steps: number): ScaleId {
   return SCALE_DEFINITIONS[(((index + steps) % count) + count) % count]!.id;
 }
 
+/**
+ * Any root but the current one, each equally likely, so every pick moves the
+ * scale. `random` works like `Math.random`, returning a number from 0 up to
+ * but not including 1.
+ */
+export function randomRoot(
+  root: PitchClass,
+  random: () => number = Math.random,
+): PitchClass {
+  assertPitchClass(root);
+  const value = random();
+  if (!(value >= 0 && value < 1)) {
+    throw new RangeError('A random value must be from 0 up to 1.');
+  }
+  // Step 1–11 semitones away, skipping the current root.
+  return normalizePitchClass(root + 1 + Math.floor(value * 11));
+}
+
 /** Labels a distance from the root as a scale degree, e.g. 3 semitones → ♭3. */
 export function scaleDegreeLabel(semitones: number): string {
   return DEGREE_LABELS[normalizePitchClass(semitones)];

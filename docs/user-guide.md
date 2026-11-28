@@ -6,7 +6,7 @@
 
 The first visit opens in zen mode with C major pentatonic at 90 BPM. Tap the scale name in the circle to choose a root or scale; changes apply immediately. Close the picker with **Done**, Escape, or a tap outside. Press **?** or the header button to switch between zen mode and the full controls.
 
-For a surprise, tap the shuffle button under the scale name, or press **R** in either view. It picks a new root and scale, never the one already shown, and stops any playback. Under **Random from** in the picker, choose **Any**, **Pentatonic** (major and minor pentatonic), or **Seven-note** (major and natural minor); the picker has its own shuffle button, so you can keep picking while it is open.
+To practice the same scale in another key, tap the shuffle button under the scale name, or press **R** in either view. It keeps the scale and picks a new random root, never the current one, and stops any playback.
 
 - The circle shows twelve semitones clockwise, with the root at the top. Lines join the scale notes; labels show degrees and the frets between notes.
 - The fretboard runs from open strings through fret 12, with G2 at the top and E1 at the bottom. Scroll it sideways on small screens.
@@ -41,7 +41,7 @@ Every listening run becomes a session once the microphone is ready. **Stop liste
 
 A session keeps the scale and tuning selected when capture began. Changing the current scale updates live feedback but leaves that session's classification unchanged. Held notes form one event; repeats separated by silence form separate events. The in-scale percentage counts note events, not time spent playing. Timings include the detector's confirmation and release delay.
 
-Sessions and root, scale, random group, tempo, volume, and view preferences stay in this browser on this device. Clearing site data removes them. Listening never resumes automatically.
+Sessions and root, scale, tempo, volume, and view preferences stay in this browser on this device. Clearing site data removes them. Listening never resumes automatically.
 
 Sessions save at note boundaries and once per second. After a crash, the last checkpoint is restored as interrupted; up to the latest second may be missing. Storage errors offer retry/reset controls and keep the current review available in memory. Unreadable saved data is left untouched until you choose to reset it or save new data.
 

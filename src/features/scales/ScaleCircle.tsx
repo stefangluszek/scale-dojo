@@ -1,6 +1,5 @@
 import { useRef, useState, type CSSProperties } from 'react';
 import { midiNoteName } from '../../domain/music/playback';
-import { randomScaleLabel, type ScalePoolId } from '../../domain/music/random';
 import {
   getScaleDefinition,
   midiToPitchClass,
@@ -44,20 +43,17 @@ interface ScaleCircleProps {
   activeNote: number | null;
   /** Pitch the microphone hears, lit in any octave. */
   heardNote: number | null;
-  /** The group random picks come from. */
-  randomFrom: ScalePoolId;
-  randomScaleKey: string;
+  randomRootKey: string;
   onPlayNote: (midiNote: number) => void;
   onRootChange: (root: PitchClass) => void;
   onScaleChange: (scaleId: ScaleId) => void;
-  onRandomFromChange: (poolId: ScalePoolId) => void;
-  onRandomScale: () => void;
+  onRandomRoot: () => void;
 }
 
 /**
  * A chromatic circle with the root at the top. Scale notes form a polygon
  * whose shape is the same for every root of a given scale. Its center opens a
- * picker for the root and scale, and picks a random one.
+ * picker for the root and scale, and shuffles the root.
  */
 export function ScaleCircle({
   root,
@@ -65,13 +61,11 @@ export function ScaleCircle({
   lowRoot,
   activeNote,
   heardNote,
-  randomFrom,
-  randomScaleKey,
+  randomRootKey,
   onPlayNote,
   onRootChange,
   onScaleChange,
-  onRandomFromChange,
-  onRandomScale,
+  onRandomRoot,
 }: ScaleCircleProps) {
   const [picking, setPicking] = useState(false);
   const pickerToggle = useRef<HTMLButtonElement>(null);
@@ -141,14 +135,14 @@ export function ScaleCircle({
           </h3>
           <p>{intervals.length} notes</p>
         </div>
-        {/* Hidden while picking: the picker covers it and has its own. */}
+        {/* Hidden while picking, so Tab moves from the name into the picker. */}
         <button
           type="button"
-          className="random-scale circle-random"
-          aria-label={randomScaleLabel(randomFrom)}
-          aria-keyshortcuts={randomScaleKey}
-          title={`${randomScaleLabel(randomFrom)} (${randomScaleKey})`}
-          onClick={onRandomScale}
+          className="random-root"
+          aria-label="Random root"
+          aria-keyshortcuts={randomRootKey}
+          title={`Random root (${randomRootKey})`}
+          onClick={onRandomRoot}
         >
           <ShuffleIcon />
         </button>
@@ -159,13 +153,9 @@ export function ScaleCircle({
           id="scale-picker"
           root={root}
           scaleId={scaleId}
-          randomFrom={randomFrom}
-          randomScaleKey={randomScaleKey}
           opener={pickerToggle}
           onRootChange={onRootChange}
           onScaleChange={onScaleChange}
-          onRandomFromChange={onRandomFromChange}
-          onRandomScale={onRandomScale}
           onClose={() => setPicking(false)}
         />
       )}
